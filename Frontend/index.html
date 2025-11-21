@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trackmate — Pro Suite</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+
+    <style>
+      /* --- VIBRANT DESIGN TOKENS --- */
+      :root {
+        --bg-body: #f0f4f8;
+        --bg-panel: rgba(255, 255, 255, 0.85);
+        --bg-sidebar: rgba(255, 255, 255, 0.9);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: rgba(255, 255, 255, 0.6);
+        --primary: #4f46e5;
+        --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+        --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.08);
+        --glass-blur: blur(20px);
+      }
+      body.dark {
+        --bg-body: #0f172a;
+        --bg-panel: rgba(30, 41, 59, 0.7);
+        --bg-sidebar: rgba(15, 23, 42, 0.8);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.08);
+        --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.5);
+      }
+
+      * { box-sizing: border-box; outline: none; }
+      
+      body {
+        margin: 0; font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--bg-body); color: var(--text-main);
+        height: 100vh; overflow: hidden;
+        transition: background 0.4s ease;
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.1) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+        background-attachment: fixed;
+      }
+
+      h1, h2, h3 { font-family: 'Outfit', sans-serif; margin: 0; }
+      .hidden { display: none !important; }
+      
+      /* --- COMPONENTS --- */
+      .glass {
+        background: var(--bg-panel);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .btn {
+        padding: 12px 24px; border-radius: 12px; border: none; font-weight: 600;
+        cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px;
+        font-family: 'Outfit', sans-serif;
+      }
+      .btn-primary {
+        background: var(--primary-gradient); color: white;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      }
+      .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4); }
+      
+      .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+
+      input, select {
+        width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+        background: var(--bg-body); color: var(--text-main); margin-bottom: 15px; font-family: inherit;
+      }
+      
+      /* --- LAYOUT --- */
+      .app-wrapper { display: flex; height: 100vh; }
+      
+      .sidebar {
+        width: 280px; padding: 30px; display: flex; flex-direction: column;
+        background: var(--bg-sidebar); backdrop-filter: blur(30px);
+        border-right: 1px solid var(--border);
+        z-index: 50;
+      }
+
+      .brand-header { display: flex; align-items: center; gap: 15px; margin-bottom: 50px; }
+      .logo-box {
+        width: 42px; height: 42px; background: var(--primary-gradient);
+        border-radius: 12px; color: white; display: grid; place-items: center; font-size: 20px;
+      }
+      .theme-toggle-btn {
+        width: 36px; height: 36px; border-radius: 50%;
+        background: var(--bg-body); border: 1px solid var(--border);
+        color: var(--text-muted); display: grid; place-items: center; cursor: pointer;
+      }
+
+      .nav-item {
+        padding: 16px; margin-bottom: 8px; border-radius: 14px;
+        color: var(--text-muted); cursor: pointer; font-weight: 500;
+        display: flex; align-items: center; gap: 14px; transition: 0.2s;
+      }
+      .nav-item:hover { background: rgba(79, 70, 229, 0.05); color: var(--primary); }
+      .nav-item.active {
+        background: var(--primary); color: white;
+        box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.4);
+      }
+
+      .main { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+
+      /* Welcome Banner */
+      .welcome-banner {
+        background: var(--primary-gradient);
+        border-radius: 24px; padding: 40px; color: white;
+        position: relative; overflow: hidden; margin-bottom: 40px;
+        box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.4);
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .banner-img {
+        font-size: 120px; color: rgba(255,255,255,0.2);
+        position: absolute; right: 40px; bottom: -20px; transform: rotate(-10deg);
+      }
+
+      /* Stats */
+      .stats-container {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 40px;
+      }
+      .stat-card {
+        padding: 24px; border-left: 4px solid transparent; transition: 0.3s;
+      }
+      .stat-card:hover { transform: translateY(-5px); }
+      .st-blue { border-left-color: #3b82f6; }
+      .st-purple { border-left-color: #8b5cf6; }
+      .st-orange { border-left-color: #f97316; }
+      .st-green { border-left-color: #10b981; }
+
+      /* Tables */
+      table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+      th { text-align: left; color: var(--text-muted); padding: 0 20px; font-size: 12px; text-transform: uppercase; }
+      tbody tr { background: var(--bg-panel); box-shadow: var(--shadow-soft); transition: 0.2s; }
+      tbody tr:hover { transform: scale(1.01); }
+      td { padding: 18px 20px; border: 1px solid var(--border); border-width: 1px 0; }
+      td:first-child { border-left-width: 1px; border-radius: 16px 0 0 16px; }
+      td:last-child { border-right-width: 1px; border-radius: 0 16px 16px 0; }
+
+      /* Auth */
+      .auth-screen { display: flex; justify-content: center; align-items: center; height: 100vh; }
+      .auth-panel { width: 400px; padding: 40px; text-align: center; }
+
+      /* Modal */
+      .modal {
+        display: none; position: fixed; inset: 0; z-index: 1000;
+        background: rgba(0,0,0,0.4); backdrop-filter: blur(5px);
+        justify-content: center; align-items: center;
+      }
+      .modal-content {
+        background: var(--bg-body); padding: 32px; border-radius: 24px; width: 450px;
+        border: 1px solid var(--border);
+      }
+
+      /* Badges */
+      .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .badge-green { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+      .badge-orange { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+      .badge-red { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+    </style>
+  </head>
+  <body>
+
+    <!-- AUTH -->
+    <div id="authView" class="auth-screen">
+      <div class="auth-panel glass">
+        <div class="logo-box" style="margin: 0 auto 20px; width: 60px; height: 60px; font-size: 28px;">
+          <i class="fas fa-rocket"></i>
+        </div>
+        <h1 style="margin-bottom: 8px;">Hello Again!</h1>
+        <form id="loginForm">
+          <input id="lEmail" placeholder="Email" required>
+          <input type="password" id="lPass" placeholder="Password" required>
+          <button class="btn btn-primary" style="width:100%; justify-content: center;">Login</button>
+        </form>
+        <form id="registerForm" class="hidden">
+          <input id="rName" placeholder="Name" required>
+          <input id="rEmail" placeholder="Email" required>
+          <input type="password" id="rPass" placeholder="Password" required>
+          <button class="btn btn-primary" style="width:100%; justify-content: center;">Register</button>
+        </form>
+        <p style="margin-top: 20px; cursor: pointer; color: var(--primary); font-weight: 600;" onclick="toggleAuth()">
+          <span id="authToggleText">New here? Create an account</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appView" class="app-wrapper hidden">
+      <aside class="sidebar">
+        <div class="brand-header">
+          <div class="logo-box"><i class="fas fa-rocket"></i></div>
+          <div><h3 style="font-size: 18px;">Trackmate</h3><p style="font-size: 12px; color: var(--text-muted);">Pro Suite</p></div>
+          <div class="theme-toggle-btn" onclick="toggleTheme()" style="margin-left: auto;"><i class="fas fa-moon" id="themeIcon"></i></div>
+        </div>
+
+        <div class="nav-menu">
+          <div class="nav-item active" onclick="nav('dashboard')"><i class="fas fa-grid-2"></i> Dashboard</div>
+          <div class="nav-item" onclick="nav('students')"><i class="fas fa-user-graduate"></i> Students</div>
+          <div class="nav-item" onclick="nav('courses')"><i class="fas fa-book-open"></i> Courses</div>
+          <div class="nav-item" onclick="nav('attendance')"><i class="fas fa-calendar-check"></i> Attendance</div>
+          <div class="nav-item" onclick="nav('results')"><i class="fas fa-chart-line"></i> Exam Results</div>
+          <!-- PRESENTATION TAB -->
+          <div class="nav-item" onclick="nav('presentations')"><i class="fas fa-chalkboard-user"></i> Presentations</div>
+        </div>
+
+        <div class="nav-item" onclick="logout()" style="color: #ef4444; margin-top: auto;">
+          <i class="fas fa-arrow-right-from-bracket"></i> Logout
+        </div>
+      </aside>
+
+      <div class="main">
+        <div id="heroBanner" class="welcome-banner">
+          <i class="fas fa-laptop-file banner-img"></i>
+          <div class="banner-content">
+            <h1 id="welcomeTitle">Welcome back!</h1>
+            <p>Make your course management easier, faster, and smarter today.</p>
+          </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboardSection">
+          <h3 style="margin-bottom: 20px;">Quick Stats</h3>
+          <div class="stats-container">
+            <div class="stat-card glass st-blue"><div style="font-size: 32px; font-weight: 700;" id="stTotal">0</div><div>Total Students</div></div>
+            <div class="stat-card glass st-purple"><div style="font-size: 32px; font-weight: 700;" id="stCourses">0</div><div>Active Courses</div></div>
+            <div class="stat-card glass st-orange"><div style="font-size: 32px; font-weight: 700;" id="stFees">0</div><div>Pending Fees</div></div>
+            <div class="stat-card glass st-green"><div style="font-size: 32px; font-weight: 700;" id="stSuccess">0%</div><div>Success Rate</div></div>
+          </div>
+        </div>
+
+        <!-- STUDENTS -->
+        <div id="studentsSection" class="hidden">
+          <div class="flex" style="justify-content: space-between; margin-bottom: 30px;">
+             <h3>Student Directory</h3>
+             <button class="btn btn-primary" onclick="openModal('studentModal')">+ New Student</button>
+          </div>
+          <table><thead><tr><th>Name</th><th>Course</th><th>Fee Status</th><th>Actions</th></tr></thead><tbody id="studentTable"></tbody></table>
+        </div>
+
+        <!-- COURSES -->
+        <div id="coursesSection" class="hidden">
+          <div class="flex" style="justify-content: space-between; margin-bottom: 30px;">
+             <h3>Course Catalog</h3>
+             <button class="btn btn-primary" onclick="openModal('courseModal')">+ New Course</button>
+          </div>
+          <table><thead><tr><th>Name</th><th>Duration</th><th>Manage</th></tr></thead><tbody id="courseTable"></tbody></table>
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div id="attendanceSection" class="hidden">
+          <div class="glass" style="padding: 30px;">
+            <h3>Mark Attendance</h3><br>
+            <div class="flex" style="gap: 20px;"><select id="attCourse" style="margin:0;"></select><input type="date" id="attDate" style="margin:0;"><button class="btn btn-primary" onclick="loadAttendance()">Load</button></div>
+            <div id="attList" style="margin-top: 20px;"></div>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="resultsSection" class="hidden">
+          <div class="flex" style="justify-content: space-between; margin-bottom: 30px;">
+             <h3>Exam Scores</h3>
+             <button class="btn btn-primary" onclick="openModal('resultModal')">+ Add Result</button>
+          </div>
+          <table><thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Grade</th></tr></thead><tbody id="resultTable"></tbody></table>
+        </div>
+
+        <!-- PRESENTATIONS SECTION -->
+        <div id="presentationsSection" class="hidden">
+          <div class="flex" style="justify-content: space-between; margin-bottom: 30px;">
+             <h3>Presentation Tracker</h3>
+             <button class="btn btn-primary" onclick="openModal('presentationModal')">+ Schedule Presentation</button>
+          </div>
+          <table>
+            <thead><tr><th>Student</th><th>Topic</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="presentationTable"></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="studentModal" class="modal"><div class="modal-content"><h3>Add Student</h3><input id="newSName" placeholder="Name"><input id="newSEmail" placeholder="Email"><select id="newSCourse"></select><input id="newSDate" type="date"><div class="flex" style="justify-content: flex-end; margin-top: 20px;"><button class="btn btn-ghost" onclick="closeModal('studentModal')">Close</button><button class="btn btn-primary" onclick="addStudent()">Save</button></div></div></div>
+    <div id="courseModal" class="modal"><div class="modal-content"><h3>Add Course</h3><input id="newCName" placeholder="Name"><input id="newCDesc" placeholder="Desc"><input id="newCDur" type="number" placeholder="Duration"><div class="flex" style="justify-content: flex-end; margin-top: 20px;"><button class="btn btn-ghost" onclick="closeModal('courseModal')">Close</button><button class="btn btn-primary" onclick="addCourse()">Save</button></div></div></div>
+    <div id="resultModal" class="modal"><div class="modal-content"><h3>Add Result</h3><select id="resStudent"></select><input id="resExam" placeholder="Exam Name"><input id="resScore" type="number" placeholder="Score"><input id="resTotal" type="number" placeholder="Total"><div class="flex" style="justify-content: flex-end; margin-top: 20px;"><button class="btn btn-ghost" onclick="closeModal('resultModal')">Close</button><button class="btn btn-primary" onclick="addResult()">Save</button></div></div></div>
+    
+    <!-- PRESENTATION MODAL -->
+    <div id="presentationModal" class="modal">
+      <div class="modal-content">
+        <h3>Schedule Presentation</h3>
+        <select id="presStudent"></select>
+        <input id="presTopic" placeholder="Topic / Title">
+        <input id="presDate" type="date">
+        <div class="flex" style="justify-content: flex-end; margin-top: 20px;">
+          <button class="btn btn-ghost" onclick="closeModal('presentationModal')">Close</button>
+          <button class="btn btn-primary" onclick="addPresentation()">Schedule</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://localhost:3000/api";
+      let students = [], courses = [];
+
+      window.onload = () => {
+        if(localStorage.getItem('tm_theme')==='dark') toggleTheme(false);
+        if(localStorage.getItem('token')) showApp(); else document.getElementById('authView').classList.remove('hidden');
+        
+        // Initialize dates
+        document.getElementById('attDate').valueAsDate = new Date();
+        document.getElementById('presDate').valueAsDate = new Date();
+      };
+
+      function toggleTheme(toggle=true) {
+        const b = document.body; const i = document.getElementById('themeIcon');
+        if(toggle) b.classList.toggle('dark'); else b.classList.add('dark');
+        localStorage.setItem('tm_theme', b.classList.contains('dark')?'dark':'light');
+        i.className = b.classList.contains('dark')?'fas fa-sun':'fas fa-moon';
+      }
+
+      function nav(sec) {
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); event.currentTarget.classList.add('active');
+        ['dashboard','students','courses','attendance','results','presentations'].forEach(id=>document.getElementById(id+'Section').classList.add('hidden'));
+        document.getElementById(sec+'Section').classList.remove('hidden');
+        document.getElementById('heroBanner').classList.toggle('hidden', sec!=='dashboard');
+      }
+
+      function showApp() { document.getElementById('authView').classList.add('hidden'); document.getElementById('appView').classList.remove('hidden'); document.getElementById('welcomeTitle').innerText=`Welcome back, ${localStorage.getItem('user')||'Admin'}!`; loadAll(); }
+      function logout() { localStorage.clear(); location.reload(); }
+      function toggleAuth() { document.getElementById('loginForm').classList.toggle('hidden'); document.getElementById('registerForm').classList.toggle('hidden'); }
+
+      // AUTH
+      document.getElementById('loginForm').onsubmit=async(e)=>{e.preventDefault(); auth('/auth/login', {email:document.getElementById('lEmail').value, password:document.getElementById('lPass').value});}
+      document.getElementById('registerForm').onsubmit=async(e)=>{e.preventDefault(); auth('/auth/register', {name:document.getElementById('rName').value, email:document.getElementById('rEmail').value, password:document.getElementById('rPass').value});}
+      async function auth(ep, body) {
+        try { const res=await fetch(API+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const d=await res.json();
+        if(res.ok){ if(d.token){localStorage.setItem('token',d.token);localStorage.setItem('user',d.user.name);showApp();} else{alert('Registered');location.reload();} } else alert(d.message); } catch(e){alert('Error');}
+      }
+
+      async function loadAll() { 
+          await Promise.all([loadCourses(), loadStudents()]); // Parallel load
+          loadResults(); 
+          loadPresentations(); 
+          loadStats(); 
+      }
+
+      async function loadStats() { const res=await fetch(`${API}/dashboard/stats`); const d=await res.json(); document.getElementById('stTotal').innerText=d.totalStudents; document.getElementById('stCourses').innerText=d.activeCourses; document.getElementById('stFees').innerText=d.feesPending; document.getElementById('stSuccess').innerText=d.successRate+'%'; }
+      
+      async function loadCourses() { const res=await fetch(`${API}/courses`); courses=await res.json(); document.getElementById('courseTable').innerHTML=courses.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.duration} Months</td><td><button class="btn btn-ghost" onclick="delCourse('${c._id}')"><i class="fas fa-trash"></i></button></td></tr>`).join(''); const opts=`<option value="">Select Course</option>`+courses.map(c=>`<option value="${c._id}">${c.name}</option>`).join(''); document.getElementById('newSCourse').innerHTML=opts; document.getElementById('attCourse').innerHTML=opts; }
+      
+      async function loadStudents() { const res=await fetch(`${API}/students`); students=await res.json(); document.getElementById('studentTable').innerHTML=students.map(s=>`<tr><td><b>${s.name}</b><br><small>${s.email||''}</small></td><td>${s.courseName}</td><td><span class="badge ${s.feesPaid?'badge-green':'badge-red'}" onclick="toggleFee('${s._id}',${!s.feesPaid})">${s.feesPaid?'PAID':'PENDING'}</span></td><td><button class="btn btn-ghost" onclick="delStudent('${s._id}')"><i class="fas fa-trash"></i></button></td></tr>`).join(''); const opts=`<option value="">Select Student</option>`+students.map(s=>`<option value="${s._id}">${s.name}</option>`).join(''); document.getElementById('resStudent').innerHTML=opts; document.getElementById('presStudent').innerHTML=opts; }
+      
+      async function loadResults() { const res=await fetch(`${API}/results`); const d=await res.json(); document.getElementById('resultTable').innerHTML=d.map(r=>`<tr><td>${r.studentName}</td><td>${r.examName}</td><td>${r.marks}/${r.totalMarks}</td><td><b style="color:var(--primary)">${r.grade}</b></td></tr>`).join(''); }
+      
+      // --- FIXED PRESENTATION LOGIC ---
+      async function loadPresentations() { 
+          try {
+              const res = await fetch(`${API}/presentations`); 
+              const d = await res.json(); 
+              document.getElementById('presentationTable').innerHTML = d.map(p => `
+                <tr>
+                    <td><b>${p.studentName}</b></td>
+                    <td>${p.topic}</td>
+                    <td>${p.date}</td>
+                    <td><span class="badge ${p.status==='Completed'?'badge-green':'badge-orange'}" onclick="togglePres('${p._id}','${p.status==='Completed'?'Pending':'Completed'}')">${p.status}</span></td>
+                </tr>
+              `).join(''); 
+          } catch(e) { console.log("Error loading presentations", e); }
+      }
+
+      async function addPresentation() {
+          const sid = document.getElementById('presStudent').value;
+          const topic = document.getElementById('presTopic').value;
+          const date = document.getElementById('presDate').value;
+          
+          // Simple Validation
+          if(!sid) return alert("Please select a student.");
+          if(!topic) return alert("Please enter a topic.");
+          if(!date) return alert("Please select a date.");
+
+          try {
+              const res = await fetch(`${API}/presentations`,{
+                  method:'POST',
+                  headers:{'Content-Type':'application/json'},
+                  body:JSON.stringify({studentId: sid, topic: topic, date: date})
+              });
+              if(res.ok) {
+                  closeModal('presentationModal');
+                  loadPresentations();
+                  document.getElementById('presTopic').value = ''; // Clear input
+              } else {
+                  alert("Server Error: Could not save.");
+              }
+          } catch(e) { alert("Connection failed. Is server running?"); }
+      }
+      
+      async function togglePres(id, s) { await fetch(`${API}/presentations/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:s})}); loadPresentations(); }
+
+      // ADDS & DELETES
+      async function addCourse() { await fetch(`${API}/courses`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('newCName').value, description:document.getElementById('newCDesc').value, duration:document.getElementById('newCDur').value})}); closeModal('courseModal'); loadCourses(); loadStats(); }
+      async function addStudent() { await fetch(`${API}/students`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('newSName').value, email:document.getElementById('newSEmail').value, course:document.getElementById('newSCourse').value, enrollmentDate:document.getElementById('newSDate').value})}); closeModal('studentModal'); loadStudents(); loadStats(); }
+      async function addResult() { const m=document.getElementById('resScore').value, t=document.getElementById('resTotal').value; await fetch(`${API}/results`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentId:document.getElementById('resStudent').value, examName:document.getElementById('resExam').value, marks:m, totalMarks:t, grade:(m/t)*100>=90?'A':'B'})}); closeModal('resultModal'); loadResults(); }
+      async function delCourse(id) { if(confirm('Delete?')) await fetch(`${API}/courses/${id}`,{method:'DELETE'}); loadCourses(); loadStats(); }
+      async function delStudent(id) { if(confirm('Delete?')) await fetch(`${API}/students/${id}`,{method:'DELETE'}); loadStudents(); loadStats(); }
+      async function toggleFee(id,s) { await fetch(`${API}/students/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({feesPaid:s})}); loadStudents(); loadStats(); }
+
+      // ATTENDANCE
+      async function loadAttendance() { const c=document.getElementById('attCourse').value, d=document.getElementById('attDate').value; if(!c)return alert('Select Course'); const enrolled=students.filter(s=>s.course===c); const res=await fetch(`${API}/attendance?courseId=${c}&date=${d}`); const rec=await res.json(); const map={}; rec.forEach(r=>map[r.studentId]=r.status); document.getElementById('attList').innerHTML=`<table><thead><tr><th>Student</th><th>Mark</th></tr></thead><tbody>`+enrolled.map(s=>`<tr><td><b>${s.name}</b></td><td><button class="btn" style="padding:6px;background:${map[s._id]=='present'?'#10b981':'#eee'};color:${map[s._id]=='present'?'#fff':'#666'}" onclick="mark('${s._id}','present')">P</button> <button class="btn" style="padding:6px;background:${map[s._id]=='absent'?'#ef4444':'#eee'};color:${map[s._id]=='absent'?'#fff':'#666'}" onclick="mark('${s._id}','absent')">A</button></td></tr>`).join('')+`</tbody></table>`; }
+      async function mark(sid,st) { await fetch(`${API}/attendance`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentId:sid, courseId:document.getElementById('attCourse').value, date:document.getElementById('attDate').value, status:st})}); loadAttendance(); }
+
+      function openModal(id){document.getElementById(id).style.display='flex';} function closeModal(id){document.getElementById(id).style.display='none';}
+    </script>
+  </body>
+</html>
